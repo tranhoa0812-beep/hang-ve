@@ -50,12 +50,14 @@ const LABEL=(()=>{
     let T=tidy(body.join(' ')),code='',item='',bad=false;const buyer=s=>BUY.find(b=>(' '+s+' ').includes(' '+b+' '))||'';
     if(sh){const t=tidy(sh),b=buyer(t)||buyer(T);let c=t.replace(b,' ').replace(/[#$]/g,' ').replace(/\s+/g,' ').trim();c=c.replace(/\s*-\s*/g,'-');code=(b+' '+c).trim();if(!/\d/.test(c)&&!b||!c)bad=true;item=T.replace(b&&buyer(T)?b:'',' ')}
     else{const b=buyer(T);let m,c=[];
-      if(m=/\b([A-Z]?\d\d-?[A-Z]-?\d{3}-?[A-Z])\b/.exec(T)){let z=m[1];if(!/^[WS]\d\d-[A-Z]-\d{3}-[A-Z]$/.test(z))bad=true;const x=/\b(BOYS|GIRLS?|BABY|KIDS?)\b/.exec(T);c=[(x?x[1]+' ':'')+z];item=T.replace(m[0],' ');if(x)item=item.replace(x[1],' ')}
+      if(m=/\b([A-Z]{0,2}\d\d\s?-?\s?[A-Z]\s?-\s?\d{3}\s?-?\s?[A-Z])(?=\b|\d(?:ST|ND|RD|TH))/.exec(T)){let z=m[1].replace(/\s/g,'');if(!/^[WS]\d\d-[A-Z]-\d{3}-[A-Z]$/.test(z))bad=true;const x=/\b(BOYS|GIRLS?|BABY|KIDS?)\b/.exec(T);c=[(x?x[1]+' ':'')+z];item=T.replace(m[0],' ');if(x)item=item.replace(x[1],' ')}
       else{const re=/(?:\bS\s*\/?\s*)?[#$]+\s*([A-Z][A-Z0-9]*(?:\s(?:BONE))?(?:\s*-\s*\d+)?|[0-9][A-Z0-9-]*)/g;item=T;while(m=re.exec(T)){c.push(m[1].replace(/\s*-\s*/g,'-'));item=item.replace(m[0],'\u0001')}
         if(!c.length&&(m=/\b(?:BOY|GIRL)\s*S[HPB$\/]?\s*([A-Z]{2,}(?:\s*-\s*\d+)?)/.exec(T))){c.push(m[1]);item=T.replace(m[0],'\u0001');bad=true}
         item=item.replace(/\u0001(\s*[&,]?\s*\u0001)*/g,' ')}
       if(c.length){code=((b?b+' ':'')+c.join(' + ')).trim();if(!b)bad=true}else if(T){const w=T.replace(/\b(FW|SS|AW)\d\d\b/g,'').trim();const ls=body.map(tidy);code=b&&ls.length>1?ls[0].replace(/\b(FW|SS|AW)\d\d\b/g,'').trim():w;item=b&&ls.length>1?ls.slice(1).join(' '):'';bad=bad||!b}
       if(b)item=item.replace(b,' ')}
+    /* chỉ có tên buyer, không có mã: phải kiểm tra */
+    if(code&&!sh){const rest=BUY.reduce((t,b)=>t.replace(b,' '),' '+code+' ').replace(/\b(BOYS?|GIRLS?|BABY|TEEN|KIDS?|DEV|DEVELOPMENT|SAMPLE|MATERIALS?|ORIGINAL)\b/g,' ').replace(/[^A-Z0-9]/g,'');if(rest.length<3||/\d\d-?[A-Z]-?\d{3}/.test(item.toUpperCase()))bad=true}
     if(/-$/.test(code)){code+='XXXX';bad=true}
     item=item.replace(/\b(FW|SS|AW)\d\d\b/g,' ').replace(/\b(BABY|BOYS?|GIRLS?|TEEN|BOY'S|GIRL'S|KIDS?)\b('S)?/g,' ').replace(/[:;#$()]+/g,' ').replace(/\s+([,+&])/g,' $1').replace(/\s+/g,' ').replace(/^[\s,+&/-]+|[\s,/-]+$/g,'').trim().toLowerCase();item=item.charAt(0).toUpperCase()+item.slice(1);
     const why=[];if(!code)why.push('chưa đọc được mã');else if(/XXXX$/.test(code))why.push('số bị che');else if(bad)why.push('mã chưa chắc');else if(low)why.push('chữ mờ');if(!from)why.push('chưa rõ người gửi');else if(fromRaw)why.push('người gửi chưa chắc');
